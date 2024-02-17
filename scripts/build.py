@@ -26,6 +26,7 @@ import argparse
 import getpass
 import multiprocessing
 import os
+import pathlib
 import re
 import shutil
 import subprocess
@@ -240,9 +241,9 @@ def build(args):
     failed = []
 
     for project in args.project:
-        cmd = "export BUILDROOT=" + args.build_root
-        cmd += "; export BUILDID=" + args.buildid
-        cmd += "; nice make " + project + " -j " + str(args.jobs)
+        cmd = (f'export BUILDROOT={args.build_root};'
+               f'export BUILDID={args.buildid}; nice make {project} '
+               f'-f external/lk/makefile -j {args.jobs}')
         # Call envsetup.  If it fails, abort.
         envsetup = os.path.join(script_dir, "envsetup.sh")
         cmd = f"source {envsetup:s} && ({cmd:s})"
@@ -314,6 +315,54 @@ def archive_symbols(args, project):
                 lambda f: f.endswith("syms.elf"))
 
 
+def create_uuid_map(args, project):
+    """Creating a mapping txt file for uuid and symbol files"""
+
+    def time_from_bytes(f, n: int) -> str:
+        """Read n bytes from f as an int, and convert that int to a string."""
+        time = int.from_bytes(f.read(n), byteorder='little')
+        width = 2 * n
+        return f'{time:0{width}x}'
+
+    proj_buildroot = os.path.join(args.build_root, "build-" + project)
+    filename = os.path.join(args.archive, f"{project}-{args.buildid}-uuid-map.txt")
+    zipfile = os.path.join(args.archive, f"{project}-{args.buildid}.syms.zip")
+    sym_files = list(pathlib.Path(proj_buildroot).rglob("*.syms.elf"))
+
+    for file in sym_files:
+        folder = file.parents[0]
+        manifest_files = list(pathlib.Path(folder).glob("*.manifest"))
+        if len(manifest_files) == 1:
+            manifest = manifest_files[0]
+            with open(manifest, 'rb') as f:
+                time_low = time_from_bytes(f, 4)
+                time_mid = time_from_bytes(f, 2)
+                time_hi_and_version = time_from_bytes(f, 2)
+                clock_seq_and_node = [time_from_bytes(f, 1) for _ in range(8)]
+                uuid_str = (f'{time_low}-{time_mid}-{time_hi_and_version}-'
+                            f'{clock_seq_and_node[0]}{clock_seq_and_node[1]}-'
+                            f'{clock_seq_and_node[2]}{clock_seq_and_node[3]}'
+                            f'{clock_seq_and_node[4]}{clock_seq_and_node[5]}'
+                            f'{clock_seq_and_node[6]}{clock_seq_and_node[7]}')
+            with open(filename, 'a', encoding='utf-8') as f:
+                f.write(f'{uuid_str}, {file.relative_to(proj_buildroot)}\n')
+
+    if os.path.exists(filename):
+        with ZipFile(zipfile, 'a', compression=ZIP_DEFLATED) as zip_archive:
+            zip_file(zip_archive, filename)
+        os.remove(filename)
+
+def create_scripts_archive(args, project):
+    """Create an archive for the scripts"""
+    coverage_script = os.path.join(script_dir, "genReport.py")
+    scripts_zip = os.path.join(args.archive, "scripts-" + args.buildid + ".zip")
+    if not os.path.exists(coverage_script):
+        print("Coverage script does not exist!")
+        return
+
+    with ZipFile(scripts_zip, 'a', compression=ZIP_DEFLATED) as zip_archive:
+        zip_file(zip_archive, coverage_script)
+
 def archive(build_config, args):
     if args.archive is None:
         return
@@ -362,6 +411,12 @@ def archive(build_config, args):
 
         # copy out symbol files for kernel and apps
         archive_symbols(args, project)
+
+        # create map between UUID and symbolic files
+        create_uuid_map(args, project)
+
+        # create zip file containing scripts
+        create_scripts_archive(args, project)
 
     # create sdk zip
     assemble_sdk(build_config, args)
@@ -439,19 +494,14 @@ def main(default_config=None):
     if not ok:
         sys.exit(1)
 
-    if args.test:
-        args.test = [re.compile(testpattern) for testpattern in args.test]
-
-        def has_test(proj_name):
-            """filter function to check if a project has args.test."""
-            proj = build_config.get_project(proj_name)
-            for test in proj.tests:
-                if not test.enabled and not args.run_disabled_tests:
-                    continue
-                if run_tests.test_should_run(test.name, args.test):
-                    return True
-            return False
-        projects = [project for project in projects if has_test(project)]
+    # If there's any test filters, ignore projects that don't have
+    # any tests that match those filters.
+    test_filters = ([re.compile(test) for test in args.test]
+                    if args.test else None)
+    if test_filters:
+        projects = run_tests.projects_to_test(
+            build_config, projects, test_filters,
+            run_disabled_tests=args.run_disabled_tests)
 
     # find build dependencies
     projects_old = projects
@@ -474,55 +524,15 @@ def main(default_config=None):
 
     # Run tests
     if not args.skip_tests:
-        test_failed = []
-        test_results = []
-        tests_passed = 0
-        tests_failed = 0
-        projects_passed = 0
-        projects_failed = 0
+        test_result = run_tests.test_projects(
+            build_config, args.build_root, projects,
+            run_disabled_tests=args.run_disabled_tests,
+            test_filters=test_filters,
+            verbose=args.verbose,
+            debug_on_error=args.debug_on_error)
 
-        for project in projects:
-            test_result = run_tests.run_tests(build_config, args.build_root,
-                                              project, run_disabled_tests=
-                                              args.run_disabled_tests,
-                                              test_filter=args.test,
-                                              verbose=args.verbose,
-                                              debug_on_error=
-                                              args.debug_on_error)
-            if not test_result.passed:
-                test_failed.append(project)
-            if test_result.passed_count:
-                projects_passed += 1
-                tests_passed += test_result.passed_count
-            if test_result.failed_count:
-                projects_failed += 1
-                tests_failed += test_result.failed_count
-            test_results.append(test_result)
-
-        for test_result in test_results:
-            test_result.print_results()
-
-        sys.stdout.write("\n")
-        if projects_passed:
-            sys.stdout.write(f"[  PASSED  ] {tests_passed} tests in "
-                             f"{projects_passed} projects.\n")
-        if projects_failed:
-            sys.stdout.write(f"[  FAILED  ] {tests_failed} tests in "
-                             f"{projects_failed} projects.\n")
-            sys.stdout.flush()
-
-            # Print the failed tests again to stderr as the build server will
-            # store this in a separate file with a direct link from the build
-            # status page. The full build long page on the build server, buffers
-            # stdout and stderr and interleaves them at random. By printing
-            # the summary to both stderr and stdout, we get at least one of them
-            # at the bottom of that file.
-            for test_result in test_results:
-                test_result.print_results(print_failed_only=True)
-            sys.stderr.write(f"[  FAILED  ] {tests_failed,} tests in "
-                             f"{projects_failed} projects.\n")
-
-        if test_failed:
+        test_result.print_results()
+        if test_result.failed_projects:
             sys.exit(1)
 
 
