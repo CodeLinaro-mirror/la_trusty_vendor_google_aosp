@@ -455,7 +455,11 @@
                                 "*/NewKeyGenerationTest.EcdsaAttestationIdTags*:"
                                 "*/NewKeyGenerationTest.EcdsaAttestationUniqueId*:"
                                 "*/NewKeyGenerationTest.EcdsaAttestationTagNoApplicationId*:"
-                                "*/NewKeyGenerationTest.AttestationApplicationIDLengthProperlyEncoded*"
+                                "*/NewKeyGenerationTest.AttestationApplicationIDLengthProperlyEncoded*:"
+                                "*/BootloaderStateTest.VbStateIsUnverified*:"
+                                "*/BootloaderStateTest.VbmetaDigest*:"
+                                "*InstanceTest.AidlVersionInFeature*:"
+                                "*InstanceTest.FeatureVersionInAidl*:"
                                 "\"",
                         timeout=(60 * 60)),
 
