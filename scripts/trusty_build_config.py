@@ -24,9 +24,14 @@
 import argparse
 import os
 import re
+from enum import StrEnum, auto
 from typing import List, Dict, Optional
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
+
+class PortType(StrEnum):
+    TEST = auto()
+    BENCHMARK = auto()
 
 
 class TrustyBuildConfigProject(object):
@@ -50,7 +55,7 @@ class TrustyBuildConfigProject(object):
 class TrustyPortTestFlags(object):
     """Stores need flags for a test or provide flags for a test environment."""
 
-    ALLOWED_FLAGS = {"android", "storage_boot", "storage_full", "smp4"}
+    ALLOWED_FLAGS = {"android", "storage_boot", "storage_full", "smp4", "abl"}
 
     def __init__(self, **flags):
         self.flags = set()
@@ -81,11 +86,15 @@ class TrustyArchiveBuildFile(object):
 
 class TrustyTest(object):
     """Stores a pair of a test name and a command to run"""
-    def __init__(self, name, command, enabled):
+    def __init__(self, name, command, enabled, port_type = PortType.TEST):
         self.name = name
         self.command = command
         self.enabled = enabled
+        self.port_type = port_type
 
+    def type(self, port_type):
+        self.port_type = PortType(port_type)  # ensure we have a valid port type
+        return self
 
 class TrustyHostTest(TrustyTest):
     """Stores a pair of a test name and a command to run on host."""
@@ -105,23 +114,33 @@ class TrustyHostTest(TrustyTest):
 class TrustyAndroidTest(TrustyTest):
     """Stores a test name and command to run inside Android"""
 
-    def __init__(self, name, command, enabled=True, nameprefix="", runargs=(),
-                 timeout=None):
+    def __init__(self, name, command, need=None,
+                 port_type=PortType.TEST, enabled=True, nameprefix="",
+                 runargs=(), timeout=None):
         nameprefix = nameprefix + "android-test:"
         cmd = ["run", "--headless", "--shell-command", command]
         if timeout:
             cmd += ['--timeout', str(timeout)]
         if runargs:
             cmd += list(runargs)
-        super().__init__(nameprefix + name, cmd, enabled)
+        super().__init__(nameprefix + name, cmd, enabled, port_type)
         self.shell_command = command
+        if need:
+            self.need = need
+        else:
+            self.need = TrustyPortTestFlags()
+
+    def needs(self, **need):
+        self.need.set(**need)
+        return self
 
 
 class TrustyPortTest(TrustyTest):
     """Stores a trusty port name for a test to run."""
 
-    def __init__(self, port, enabled=True, timeout=None):
-        super().__init__(port, None, enabled)
+    def __init__(self, port, port_type=PortType.TEST, enabled=True,
+                 timeout=None):
+        super().__init__(port, None, enabled, port_type)
         self.port = port
         self.need = TrustyPortTestFlags()
         self.timeout = timeout
@@ -133,13 +152,14 @@ class TrustyPortTest(TrustyTest):
     def into_androidporttest(self, cmdargs, **kwargs):
         cmdargs = list(cmdargs)
         cmd = " ".join(["/vendor/bin/trusty-ut-ctrl", self.port] + cmdargs)
-        return TrustyAndroidTest(self.name, cmd, self.enabled,
-                                 timeout=self.timeout, **kwargs)
+        return TrustyAndroidTest(self.name, cmd, self.need, self.port_type,
+                                 self.enabled, timeout=self.timeout, **kwargs)
 
     def into_bootporttest(self) -> TrustyTest:
         cmd = ["run", "--headless", "--boot-test", self.port]
         cmd += ['--timeout', str(self.timeout)] if self.timeout else []
-        return TrustyTest("boot-test:" + self.port, cmd, self.enabled)
+        return TrustyTest("boot-test:" + self.port, cmd, self.enabled,
+                          self.port_type)
 
 
 class TrustyCommand:
@@ -293,9 +313,12 @@ class TrustyBuildConfig(object):
                 project = self.get_project(project_name)
                 project.tests += flatten_list(tests)
 
-        def hosttest(host_cmd, enabled=True):
-            return TrustyHostTest("host-test:" + host_cmd,
-                                  ["host_tests/" + host_cmd], enabled)
+        def hosttest(host_cmd, enabled=True, repeat=1):
+            cmd = ["host_tests/" + host_cmd]
+            # TODO: assumes that host test is always a googletest
+            if repeat > 1:
+                cmd.append(f"--gtest_repeat={repeat}")
+            return TrustyHostTest("host-test:" + host_cmd, cmd, enabled)
 
         def hosttests(tests):
             return [test for test in flatten_list(tests)
@@ -322,7 +345,8 @@ class TrustyBuildConfig(object):
                 provides = TrustyPortTestFlags(android=True,
                                                storage_boot=True,
                                                storage_full=True,
-                                               smp4=True)
+                                               smp4=True,
+                                               abl=True)
 
             return [test.into_androidporttest(nameprefix=nameprefix,
                                               cmdargs=cmdargs,
@@ -350,6 +374,8 @@ class TrustyBuildConfig(object):
 
 
         file_format = {
+            "BENCHMARK": PortType.BENCHMARK,
+            "TEST": PortType.TEST,
             "include": include,
             "build": build,
             "builddep": builddep,
