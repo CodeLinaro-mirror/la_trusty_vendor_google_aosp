@@ -116,6 +116,7 @@
             boottests([
                 include("trusty/kernel/build-config-kerneltests"),
                 include("trusty/user/base/build-config-usertests"),
+                include("trusty/user/app/sample/build-config-boottests"),
             ]),
             # Android shell port tests - same as above, but triggered with
             # Linux + android userspace present
@@ -246,7 +247,7 @@
                                 "/vendor/bin/trusty-ut-ctrl "
                                 "com.android.keymaster-unittest"),
 
-            # Test automatic clearing of tp filesystem when userdata is cleared
+            # Test automatic clearing of td filesystem when userdata is cleared
             # - Stage 1
             # -- Simulate user-data wipe (by removing data/vendor/ss/0 and
             #    restarting storageproxyd)
@@ -282,7 +283,7 @@
             #    no longer empty, but the old super blocks refer to data in the
             #    previous deleted file.
             # -- Trigger cleanup in test app.
-            androidtest(name="storage-tp-clear-test",
+            androidtest(name="storage-td-clear-test",
                         command="function storage-unittest { "
                                 "/vendor/bin/trusty-ut-ctrl "
                                 "com.android.storage-unittest.$1"
@@ -478,6 +479,12 @@
                                 "echo 0 >/sys/module/trusty_core/parameters/use_high_wq"
                                 "&&"
                                 "wait"),
+
+            # Test Binder RPC between Android and Trusty
+            androidtest(name="binder-rpc-to-trusty-test",
+                        command="/data/nativetest64/vendor/"
+                                "binderRpcToTrustyTest/"
+                                "binderRpcToTrustyTest"),
         ],
     ),
 ]
