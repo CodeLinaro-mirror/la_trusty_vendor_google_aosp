@@ -225,7 +225,7 @@ class TrustyRebootCommand(TrustyCommand):
         super().__init__(mode)
         self.mode = mode
 
-class TrustyTestPrint(TrustyCommand):
+class TrustyPrintCommand(TrustyCommand):
 
     def msg(self) -> str:
         return self.name
@@ -429,7 +429,7 @@ class TrustyBuildConfig(object):
             "reboot": TrustyRebootCommand,
             "RebootMode": RebootMode,
             "devsigningkeys": devsigningkeys,
-            "print": TrustyTestPrint,
+            "print": TrustyPrintCommand,
         }
 
         with open(path, encoding="utf8") as f:
