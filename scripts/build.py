@@ -530,6 +530,11 @@ def archive(build_config, args):
             args, project, "trusty_qemu_package.zip", optional=True
         )
 
+        # copy out emulator image package if it exists
+        archive_build_file(
+            args, project, "trusty_image_package.tar.gz", optional=True
+        )
+
         # copy out test package if it exists
         archive_build_file(
             args, project, "trusty_test_package.zip", optional=True
@@ -829,6 +834,7 @@ def main(default_config=None, emulator=True):
             build_config,
             args.build_root,
             projects,
+            qemu_instance_id=None,
             run_disabled_tests=args.run_disabled_tests,
             test_filters=test_filters,
             verbose=args.verbose,
