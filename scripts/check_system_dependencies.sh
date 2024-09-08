@@ -9,9 +9,7 @@ DEPS=(
   libssl-dev
   libusb-1.0-0-dev
   mypy
-  pkg-config
   pylint
-  xxd
 )
 
 if !(echo ${DEPS[@]} | tr " " "\n" | sort --check); then
