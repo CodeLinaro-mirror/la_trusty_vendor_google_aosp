@@ -48,7 +48,6 @@ from log_processor import LogEngine
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
-SDK_README_PATH = "trusty/user/base/sdk/README.md"
 TRUSTED_APP_MAKEFILE_PATH = "trusty/user/base/make/trusted_app.mk"
 TRUSTED_LOADABLE_APP_MAKEFILE_PATH = "trusty/kernel/make/loadable_app.mk"
 GEN_MANIFEST_MAKEFILE_PATH = "trusty/user/base/make/gen_manifest.mk"
@@ -255,8 +254,9 @@ def assemble_sdk(build_config, args):
         archive_file(sdk_archive, TRUSTED_LOADABLE_APP_MAKEFILE_PATH, "make")
         archive_file(sdk_archive, GEN_MANIFEST_MAKEFILE_PATH, "make")
 
-        # Copy SDK README
-        archive_file(sdk_archive, SDK_README_PATH)
+        # Copy doc files
+        for doc_file in build_config.doc_files:
+            archive_file(sdk_archive, doc_file)
 
         # Add clang version info
         envsetup = os.path.join(script_dir, "envsetup.sh")
@@ -528,6 +528,11 @@ def archive(build_config, args):
         # copy out qemu package if it exists
         archive_build_file(
             args, project, "trusty_qemu_package.zip", optional=True
+        )
+
+        # copy out emulator image package if it exists
+        archive_build_file(
+            args, project, "trusty_image_package.tar.gz", optional=True
         )
 
         # copy out test package if it exists
@@ -829,6 +834,7 @@ def main(default_config=None, emulator=True):
             build_config,
             args.build_root,
             projects,
+            qemu_instance_id=None,
             run_disabled_tests=args.run_disabled_tests,
             test_filters=test_filters,
             verbose=args.verbose,

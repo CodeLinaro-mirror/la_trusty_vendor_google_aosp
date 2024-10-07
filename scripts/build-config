@@ -59,6 +59,8 @@
 [
     build(
         projects=[
+            "desktop-arm64",
+            "desktop-x86_64",
             "generic-arm32-debug",
             "generic-arm32",
             "generic-arm32-test-debug",
@@ -79,7 +81,6 @@
             "qemu-generic-arm64-fuzz-test-debug",
             "qemu-generic-arm64-gicv3-test-debug",
             "qemu-generic-arm64-test-debug",
-            "qemu-generic-arm64l32-test-debug",
             "qemu-generic-arm64u32-test-debug",
             "qemu-generic-arm64-test-debug-release",
             "qemu-generic-arm32-test-debug-release",
@@ -89,6 +90,9 @@
     devsigningkeys([
         "trusty/device/arm/generic-arm64/project/keys/apploader_sign_test_private_key_0.der",
         "trusty/device/arm/generic-arm64/project/keys/apploader_sign_test_public_key_0.der"
+    ]),
+    docs([
+        "trusty/user/base/sdk/README.md",
     ]),
     include("./test-map"),
     include("../../proprietary/scripts/build-config", optional=True),

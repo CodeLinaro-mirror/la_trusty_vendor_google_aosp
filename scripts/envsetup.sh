@@ -31,9 +31,13 @@ gettop() {
 export TRUSTY_TOP=$(gettop)
 export CLANG_BINDIR=${TRUSTY_TOP}/prebuilts/clang/host/linux-x86/clang-r498229b/bin
 export CLANG_HOST_LIBDIR=${CLANG_BINDIR}/../lib
+export CLANG_GCC_TOOLCHAIN=${TRUSTY_TOP}/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8
+export CLANG_HOST_SYSROOT=${CLANG_GCC_TOOLCHAIN}/sysroot
+export CLANG_HOST_SEARCHDIR=${CLANG_GCC_TOOLCHAIN}/lib/gcc/x86_64-linux/4.8.3
+export CLANG_HOST_LDDIRS="${CLANG_GCC_TOOLCHAIN}/lib/gcc/x86_64-linux/4.8.3 ${CLANG_GCC_TOOLCHAIN}/x86_64-linux/lib64"
 export CLANG_TOOLS_BINDIR=${TRUSTY_TOP}/prebuilts/clang-tools/linux-x86/bin
 export LINUX_CLANG_BINDIR=${TRUSTY_TOP}/prebuilts/clang/host/linux-x86/clang-r498229b/bin
-export RUST_BINDIR=${TRUSTY_TOP}/prebuilts/rust/linux-x86/1.77.1.p1/bin
+export RUST_BINDIR=${TRUSTY_TOP}/prebuilts/rust/linux-x86/1.80.1/bin
 export RUST_HOST_LIBDIR=${RUST_BINDIR}/../lib/rustlib/x86_64-unknown-linux-gnu/lib
 export ARCH_arm_TOOLCHAIN_PREFIX=${CLANG_BINDIR}/llvm-
 export ARCH_arm64_TOOLCHAIN_PREFIX=${CLANG_BINDIR}/llvm-
@@ -42,6 +46,7 @@ export ARCH_x86_TOOLCHAIN_PREFIX=${CLANG_BINDIR}/llvm-
 export BUILDTOOLS_BINDIR=${TRUSTY_TOP}/prebuilts/build-tools/linux-x86/bin
 export BUILDTOOLS_COMMON=${TRUSTY_TOP}/prebuilts/build-tools/common
 export PY3=$BUILDTOOLS_BINDIR/py3-cmd
+export PATH_TOOLS_BINDIR=${TRUSTY_TOP}/prebuilts/build-tools/path/linux-x86
 
 SOONG_UI=$TRUSTY_TOP/build/soong/soong_ui.bash
 if [ -f "$SOONG_UI" ]; then
