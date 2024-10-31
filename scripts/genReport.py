@@ -24,35 +24,49 @@ import subprocess
 import sys
 
 def genProfdata(files, llvmDir):
-    llvmProfdataBin = str(str(os.path.join(llvmDir, 'llvm-profdata')))
+    llvmProfdataBin = os.path.join(llvmDir, 'llvm-profdata')
+
+    # To prevent args characters from exceeding the limitation,
+    # we split the files into several batches and merge them one by one.
+    batch_size = 10
+    profraws_length = len(files)
+    profdata_list = []
+    for offset in range(0, profraws_length, batch_size):
+        profdata_filename = f'{offset}.profdata'
+        profdata_list.append(profdata_filename)
+
+        subprocess_cmd = [llvmProfdataBin, 'merge']
+        subprocess_cmd.extend(files[offset:min(offset+batch_size, profraws_length)])
+        subprocess_cmd.extend([f'-o={profdata_filename}'])
+
+        subprocess.call(subprocess_cmd)
+
     subprocess_cmd = [llvmProfdataBin, 'merge']
-
-    subprocess_cmd.extend(files)
+    subprocess_cmd.extend(profdata_list)
     subprocess_cmd.extend(['-o=out.profdata'])
-
     subprocess.call(subprocess_cmd)
 
+    for profdata in profdata_list:
+        os.remove(profdata)
+
 def genHtml(llvmDir, objects, out):
-    llvmCovBin = str(str(os.path.join(llvmDir, 'llvm-cov')))
+    llvmCovBin = os.path.join(llvmDir, 'llvm-cov')
     subprocess_cmd = [
         llvmCovBin,
         'show',
         '-instr-profile=out.profdata',
-        '-object'
     ]
-
     subprocess_cmd.extend(objects)
     subprocess_cmd.extend(['-use-color', '--format=html'])
     with(open(out+'.html', 'w', encoding='utf-8')) as f:
         subprocess.call(subprocess_cmd, stdout=f)
 
 def genJson(llvmDir, objects, out, summary_only=True):
-    llvmCovBin = str(str(os.path.join(llvmDir, 'llvm-cov')))
+    llvmCovBin = os.path.join(llvmDir, 'llvm-cov')
     subprocess_cmd = [
         llvmCovBin,
         'export',
         '-instr-profile=out.profdata',
-        '-object'
     ]
     subprocess_cmd.extend(objects)
     if summary_only:
@@ -62,13 +76,12 @@ def genJson(llvmDir, objects, out, summary_only=True):
         subprocess.call(subprocess_cmd, stdout=f)
 
 def genLcov(llvmDir, objects, out, summary_only=True):
-    llvmCovBin = str(str(os.path.join(llvmDir, 'llvm-cov')))
+    llvmCovBin = os.path.join(llvmDir, 'llvm-cov')
     subprocess_cmd = [
         llvmCovBin,
         'export',
         '-format=lcov',
         '-instr-profile=out.profdata',
-        '-object'
     ]
     subprocess_cmd.extend(objects)
     if summary_only:
@@ -131,19 +144,22 @@ def main():
         return
 
     profrawFiles = [
-        str(os.path.join(args.profraw_dir, f))
+        os.path.join(args.profraw_dir, f)
         for f in os.listdir(args.profraw_dir) if f.endswith('.profraw')]
     if len(profrawFiles) == 0:
         print('No profraw files found in directory ' + args.profraw_dir)
 
     genProfdata(profrawFiles, args.llvm_dir)
+    objects = []
+    for obj in args.objects:
+        objects.extend(['-object', obj])
 
     if args.format == 'html':
-        genHtml(args.llvm_dir, args.objects, args.output)
+        genHtml(args.llvm_dir, objects, args.output)
     elif args.format == 'json':
-        genJson(args.llvm_dir, args.objects, args.output, args.summary_only)
+        genJson(args.llvm_dir, objects, args.output, args.summary_only)
     elif args.format == 'lcov':
-        genLcov(args.llvm_dir, args.objects, args.output, args.summary_only)
+        genLcov(args.llvm_dir, objects, args.output, args.summary_only)
     else:
         print('Only json / html / lcov supported')
         return
