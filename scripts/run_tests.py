@@ -342,6 +342,15 @@ def run_tests(
         try:
             if run := sys.modules.get("run"):
                 if not run.__file__.startswith(project_root):
+                    # Reload qemu and its dependencies because run.py uses them
+                    # We do this in topological sort order
+                    if qemu_error := sys.modules.get("qemu_error"):
+                        importlib.reload(qemu_error)
+                    if qemu_options := sys.modules.get("qemu_options"):
+                        importlib.reload(qemu_options)
+                    if qemu := sys.modules.get("qemu"):
+                        importlib.reload(qemu)
+
                     # run module was imported for another project and needs
                     # to be replaced with the one for the current project.
                     run = importlib.reload(run)

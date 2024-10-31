@@ -107,6 +107,8 @@
             "qemu-generic-arm32-gicv3-test-debug",
             "qemu-generic-arm32-test-debug",
             "qemu-generic-arm64-fuzz-test-debug",
+            "qemu-generic-arm64-gicv3-spd-ffa-test-debug",
+            "qemu-generic-arm64-gicv3-spd-noffa-test-debug",
             "qemu-generic-arm64-gicv3-test-debug",
             "qemu-generic-arm64-test-debug",
             "qemu-generic-arm64u32-test-debug",
@@ -233,10 +235,12 @@
                                 "exit 1;"
                                 "fi"),
 
+            # Check whether the kernel has been tainted, ignoring
+            # certain causes like out-of-tree and unsigned modules.
             androidtest(name="untainted-linux",
                         command="TAINTED=$(cat /proc/sys/kernel/tainted)"
                                 "&&"
-                                "if [[ \"${TAINTED}\" != \"0\" ]];"
+                                "if (( ${TAINTED} & ~0x3000 ));"
                                 "then "
                                 "echo Linux kernel tainted ${TAINTED};"
                                 "exit 1;"
