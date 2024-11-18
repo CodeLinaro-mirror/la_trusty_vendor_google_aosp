@@ -85,7 +85,7 @@ genrule_defaults {
         ":trusty_dirgroup_frameworks_native",
         ":trusty_dirgroup_hardware_interfaces",
         ":trusty_dirgroup_hardware_libhardware",
-        ":trusty_dirgroup_packages_modules_virtualization_libs_libhypervisor_backends",
+        // ":trusty_dirgroup_packages_modules_virtualization_libs_libhypervisor_backends",
         ":trusty_dirgroup_prebuilts_build-tools",
         ":trusty_dirgroup_prebuilts_clang-tools",
         ":trusty_dirgroup_prebuilts_clang_host_linux-x86",
