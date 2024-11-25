@@ -2,6 +2,11 @@ python_binary_host {
     name: "build_trusty",
     srcs: ["*.py"],
     main: "build.py",
+    version: {
+        py3: {
+            embedded_launcher: true,
+        },
+    },
 }
 
 genrule_defaults {
@@ -43,6 +48,7 @@ genrule_defaults {
         ":trusty_dirgroup_external_rust_crates_libc",
         ":trusty_dirgroup_external_rust_crates_log",
         ":trusty_dirgroup_external_rust_crates_num-derive",
+        ":trusty_dirgroup_external_rust_crates_num-integer",
         ":trusty_dirgroup_external_rust_crates_num-traits",
         ":trusty_dirgroup_external_rust_crates_once_cell",
         ":trusty_dirgroup_external_rust_crates_openssl",
@@ -56,6 +62,7 @@ genrule_defaults {
         ":trusty_dirgroup_external_rust_crates_sec1",
         ":trusty_dirgroup_external_rust_crates_serde",
         ":trusty_dirgroup_external_rust_crates_serde_derive",
+        ":trusty_dirgroup_external_rust_crates_smccc",
         ":trusty_dirgroup_external_rust_crates_spin",
         ":trusty_dirgroup_external_rust_crates_spki",
         ":trusty_dirgroup_external_rust_crates_static_assertions",
@@ -65,6 +72,7 @@ genrule_defaults {
         ":trusty_dirgroup_external_rust_crates_thiserror-impl",
         ":trusty_dirgroup_external_rust_crates_unicode-ident",
         ":trusty_dirgroup_external_rust_crates_unicode-xid",
+        ":trusty_dirgroup_external_rust_crates_uuid",
         ":trusty_dirgroup_external_rust_crates_virtio-drivers",
         ":trusty_dirgroup_external_rust_crates_vm-memory",
         ":trusty_dirgroup_external_rust_crates_x509-cert",
@@ -80,8 +88,10 @@ genrule_defaults {
         ":trusty_dirgroup_external_trusty_musl",
         ":trusty_dirgroup_frameworks_hardware_interfaces",
         ":trusty_dirgroup_frameworks_native",
-        ":trusty_dirgroup_hardware_interfaces",
+        ":trusty_dirgroup_hardware_interfaces_security_see",
+        ":trusty_dirgroup_hardware_interfaces_staging_security_see",
         ":trusty_dirgroup_hardware_libhardware",
+        ":trusty_dirgroup_packages_modules_virtualization_libs_libhypervisor_backends",
         ":trusty_dirgroup_prebuilts_build-tools",
         ":trusty_dirgroup_prebuilts_clang-tools",
         ":trusty_dirgroup_prebuilts_clang_host_linux-x86",
@@ -123,7 +133,7 @@ genrule_defaults {
 }
 
 // TODO(b/375543636): determine whether we'll include the Android build ID or not.
-genrule_cmd_template = "(rm -rf $(genDir)/build-root && mkdir -p $(genDir)/build-root && " +
+genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "cp -t . external/trusty/lk/makefile trusty/vendor/google/aosp/lk_inc.mk && " +
     "AIDL_RUST_GLUE_TOOL=$(location aidl_rust_glue) PROTOC_TOOL=$(location aprotoc) " +
     "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) " +
