@@ -225,7 +225,7 @@
             # test that trusty driver started and got a version string
             androidtest(name="trusty-driver-version",
                         command="TRUSTY_VERSION=$(cat /sys/bus/platform/"
-                                "devices/trusty/trusty_version)"
+                                "devices/?(*:)trusty?(-core)/trusty_version)"
                                 "&&"
                                 "echo Trusty version: ${TRUSTY_VERSION}"
                                 "&&"
@@ -262,8 +262,13 @@
                                 "0x800000,10,2,2 "
                                 "0x800000,2,100,0 "
                                 "0x1000,10,10,10' >"
-                                "'/sys/devices/platform/trusty/"
-                                "trusty:test/trusty_test_run'"),
+                                "$(echo /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):test/trusty_test_run)"),
+
+            androidtest(name="fpsimdtest",
+                        command="echo 'fpsimd:1000' >"
+                                "$(echo /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):test/trusty_test_run)"),
 
             # TIPC tests
             androidtest(name="tipc:ta2ta",
@@ -309,6 +314,50 @@
                                 "&&"
                                 "/vendor/bin/trusty-ut-ctrl "
                                 "com.android.keymaster-unittest"),
+
+            # Test that storage sessions behave correctly when proxy restarts
+            androidtest(
+                name="com.android.storage-reconnect-test.tp.reconnect",
+                command="/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tp.before "
+                        "&&"
+                        "stop storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tp.during "
+                        "&&"
+                        "start storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tp.after "),
+            androidtest(
+                name="com.android.storage-reconnect-test.td.reconnect",
+                command="/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.td.before "
+                        "&&"
+                        "stop storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.td.during "
+                        "&&"
+                        "start storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.td.after "),
+            androidtest(
+                name="com.android.storage-reconnect-test.tdp.reconnect",
+                command="/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tdp.before "
+                        "&&"
+                        "stop storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tdp.during "
+                        "&&"
+                        "start storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tdp.after "),
 
             # Test confirmation UI
             androidtest(name="vts:confirmationui@1.0",
