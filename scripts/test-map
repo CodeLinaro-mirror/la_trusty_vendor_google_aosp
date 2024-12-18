@@ -107,6 +107,8 @@
             "qemu-generic-arm32-gicv3-test-debug",
             "qemu-generic-arm32-test-debug",
             "qemu-generic-arm64-fuzz-test-debug",
+            "qemu-generic-arm64-gicv3-spd-ffa-test-debug",
+            "qemu-generic-arm64-gicv3-spd-noffa-test-debug",
             "qemu-generic-arm64-gicv3-test-debug",
             "qemu-generic-arm64-test-debug",
             "qemu-generic-arm64u32-test-debug",
@@ -187,43 +189,55 @@
             # Trusty linux driver tests. Unbind and bind to trigger remove and
             # probe function.
             androidtest(name="irq-driver",
-                        command="echo 'trusty:irq' >"
+                        command="TRUSTY_DEV=$(basename /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):irq)"
+                                "&&"
+                                "echo $TRUSTY_DEV >"
                                 "/sys/bus/platform/drivers/trusty-irq/unbind"
                                 "&&"
-                                "echo 'trusty:irq' >"
+                                "echo $TRUSTY_DEV >"
                                 "/sys/bus/platform/drivers/trusty-irq/bind"),
 
             androidtest(name="log-driver",
-                        command="echo 'trusty:log' >"
+                        command="TRUSTY_DEV=$(basename /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):log)"
+                                "&&"
+                                "echo $TRUSTY_DEV >"
                                 "/sys/bus/platform/drivers/trusty-log/unbind"
                                 "&&"
-                                "echo 'trusty:log' >"
+                                "echo $TRUSTY_DEV >"
                                 "/sys/bus/platform/drivers/trusty-log/bind"),
 
             androidtest(name="virtio-driver",
                         # virtio remove currently hangs (bug: 142275662).
                         # Disable test until fixed
                         enabled=False,
-                        command="echo 'trusty:virtio' >"
+                        command="TRUSTY_DEV=$(basename /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):virtio)"
+                                "&&"
+                                "echo $TRUSTY_DEV >"
                                 "/sys/bus/platform/drivers/trusty-virtio/unbind"
                                 "&&"
-                                "echo 'trusty:virtio' >"
+                                "echo $TRUSTY_DEV >"
                                 "/sys/bus/platform/drivers/trusty-virtio/bind"),
 
             androidtest(name="trusty-driver",
                         # virtio remove currently hangs (bug: 142275662).
                         # Disable affected test until fixed
                         enabled=False,
-                        command="echo trusty >"
-                                "/sys/bus/platform/drivers/trusty/unbind"
+                        command="TRUSTY_DEV=$(basename /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core))"
                                 "&&"
-                                "echo trusty >"
-                                "/sys/bus/platform/drivers/trusty/bind"),
+                                "echo $TRUSTY_DEV >"
+                                "$(echo /sys/bus/platform/drivers/trusty?(-core)/unbind)"
+                                "&&"
+                                "echo $TRUSTY_DEV >"
+                                "$(echo /sys/bus/platform/drivers/trusty?(-core)/bind)"),
 
             # test that trusty driver started and got a version string
             androidtest(name="trusty-driver-version",
                         command="TRUSTY_VERSION=$(cat /sys/bus/platform/"
-                                "devices/trusty/trusty_version)"
+                                "devices/?(*:)trusty?(-core)/trusty_version)"
                                 "&&"
                                 "echo Trusty version: ${TRUSTY_VERSION}"
                                 "&&"
@@ -233,10 +247,12 @@
                                 "exit 1;"
                                 "fi"),
 
+            # Check whether the kernel has been tainted, ignoring
+            # certain causes like out-of-tree and unsigned modules.
             androidtest(name="untainted-linux",
                         command="TAINTED=$(cat /proc/sys/kernel/tainted)"
                                 "&&"
-                                "if [[ \"${TAINTED}\" != \"0\" ]];"
+                                "if (( ${TAINTED} & ~0x3000 ));"
                                 "then "
                                 "echo Linux kernel tainted ${TAINTED};"
                                 "exit 1;"
@@ -258,8 +274,13 @@
                                 "0x800000,10,2,2 "
                                 "0x800000,2,100,0 "
                                 "0x1000,10,10,10' >"
-                                "'/sys/devices/platform/trusty/"
-                                "trusty:test/trusty_test_run'"),
+                                "$(echo /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):test/trusty_test_run)"),
+
+            androidtest(name="fpsimdtest",
+                        command="echo 'fpsimd:1000' >"
+                                "$(echo /sys/bus/platform/devices/"
+                                "?(*:)trusty?(-core):test/trusty_test_run)"),
 
             # TIPC tests
             androidtest(name="tipc:ta2ta",
@@ -305,6 +326,50 @@
                                 "&&"
                                 "/vendor/bin/trusty-ut-ctrl "
                                 "com.android.keymaster-unittest"),
+
+            # Test that storage sessions behave correctly when proxy restarts
+            androidtest(
+                name="com.android.storage-reconnect-test.tp.reconnect",
+                command="/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tp.before "
+                        "&&"
+                        "stop storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tp.during "
+                        "&&"
+                        "start storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tp.after "),
+            androidtest(
+                name="com.android.storage-reconnect-test.td.reconnect",
+                command="/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.td.before "
+                        "&&"
+                        "stop storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.td.during "
+                        "&&"
+                        "start storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.td.after "),
+            androidtest(
+                name="com.android.storage-reconnect-test.tdp.reconnect",
+                command="/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tdp.before "
+                        "&&"
+                        "stop storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tdp.during "
+                        "&&"
+                        "start storageproxyd"
+                        "&&"
+                        "/vendor/bin/trusty-ut-ctrl "
+                        "com.android.storage-reconnect-test.tdp.after "),
 
             # Test confirmation UI
             androidtest(name="vts:confirmationui@1.0",
