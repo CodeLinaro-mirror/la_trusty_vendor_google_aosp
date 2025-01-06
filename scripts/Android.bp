@@ -88,6 +88,7 @@ genrule_defaults {
         ":trusty_dirgroup_external_trusty_musl",
         ":trusty_dirgroup_frameworks_hardware_interfaces",
         ":trusty_dirgroup_frameworks_native",
+        ":trusty_dirgroup_hardware_interfaces_security_see",
         ":trusty_dirgroup_hardware_interfaces_staging_security_see",
         ":trusty_dirgroup_hardware_libhardware",
         ":trusty_dirgroup_packages_modules_virtualization_libs_libhypervisor_backends",
@@ -129,6 +130,7 @@ genrule_defaults {
         "build_trusty",
         "trusty_metrics_atoms_protoc_plugin",
     ],
+    keep_gendir: true,
 }
 
 // TODO(b/375543636): determine whether we'll include the Android build ID or not.
@@ -149,10 +151,10 @@ genrule {
 }
 
 genrule {
-    name: "trusty-arm64-test.lk.elf.gen",
+    name: "trusty-arm64-virt-test-debug.lk.elf.gen",
     defaults: ["lk.elf.defaults"],
-    out: ["generic-arm64-test.lk.elf"],
-    cmd: "PROJECT_NAME=generic-arm64-test; " + genrule_cmd_template,
+    out: ["generic-arm64-virt-test-debug.lk.elf"],
+    cmd: "PROJECT_NAME=generic-arm64-virt-test-debug; " + genrule_cmd_template,
 }
 
 genrule {
@@ -190,7 +192,7 @@ prebuilt_etc {
     enabled: false,
     arch: {
         arm64: {
-            src: ":trusty-arm64-test.lk.elf.gen",
+            src: ":trusty-arm64-virt-test-debug.lk.elf.gen",
             enabled: true,
         },
         x86_64: {
