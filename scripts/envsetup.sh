@@ -29,10 +29,11 @@ gettop() {
 }
 
 if [ -z ${TRUSTY_BUILD_CLANG_VERSION} ]; then
-    TRUSTY_BUILD_CLANG_VERSION=clang-r522817
+    #clang-r536225 reports version as 19.0.1 which is also what Rust 1.82 was built with
+    TRUSTY_BUILD_CLANG_VERSION=clang-r536225
 fi
 if [ -z ${TRUSTY_BUILD_RUST_VERSION} ]; then
-    TRUSTY_BUILD_RUST_VERSION=1.80.1
+    TRUSTY_BUILD_RUST_VERSION=1.82.0
 fi
 export TRUSTY_TOP=$(gettop)
 export CLANG_BINDIR=${TRUSTY_TOP}/prebuilts/clang/host/linux-x86/${TRUSTY_BUILD_CLANG_VERSION}/bin
@@ -53,6 +54,7 @@ export BUILDTOOLS_BINDIR=${TRUSTY_TOP}/prebuilts/build-tools/linux-x86/bin
 export BUILDTOOLS_COMMON=${TRUSTY_TOP}/prebuilts/build-tools/common
 export PY3=$BUILDTOOLS_BINDIR/py3-cmd
 export PATH_TOOLS_BINDIR=${TRUSTY_TOP}/prebuilts/build-tools/path/linux-x86
+export LINUX_BUILD_TOOLS=${TRUSTY_TOP}/prebuilts/kernel-build-tools/linux-x86
 
 SOONG_UI=$TRUSTY_TOP/build/soong/soong_ui.bash
 if [ -f "$SOONG_UI" ]; then

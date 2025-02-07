@@ -9,10 +9,9 @@ python_binary_host {
     },
 }
 
-genrule_defaults {
-    name: "lk.elf.defaults",
-    use_nsjail: true,
-    dir_srcs: [
+dirgroup {
+    name: "trusty_aosp_dirgroups",
+    dirs: [
         ":trusty_dirgroup_external_boringssl",
         ":trusty_dirgroup_external_dtc",
         ":trusty_dirgroup_external_freetype",
@@ -92,6 +91,7 @@ genrule_defaults {
         ":trusty_dirgroup_hardware_interfaces_staging_security_see",
         ":trusty_dirgroup_hardware_libhardware",
         ":trusty_dirgroup_packages_modules_virtualization_libs_libhypervisor_backends",
+        ":trusty_dirgroup_packages_modules_virtualization_libs_open_dice",
         ":trusty_dirgroup_prebuilts_build-tools",
         ":trusty_dirgroup_prebuilts_clang-tools",
         ":trusty_dirgroup_prebuilts_clang_host_linux-x86",
@@ -123,7 +123,24 @@ genrule_defaults {
         ":trusty_dirgroup_trusty_user_base",
         ":trusty_dirgroup_trusty_vendor_google_aosp",
     ],
+    visibility: [
+        "//trusty/vendor/google/aosp/scripts",
+        "//trusty/vendor/google/proprietary/scripts",
+    ],
+}
+
+filegroup {
+    name: "trusty_aosp_filegroups",
     srcs: [":trusty_filegroup_external_libcxx"],
+}
+
+genrule_defaults {
+    name: "lk.elf.defaults",
+    use_nsjail: true,
+    dir_srcs: [
+        ":trusty_aosp_dirgroups",
+    ],
+    srcs: [":trusty_aosp_filegroups"],
     tools: [
         "aidl_rust_glue",
         "aprotoc",
@@ -137,7 +154,7 @@ genrule_defaults {
 genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "cp -t . external/trusty/lk/makefile trusty/vendor/google/aosp/lk_inc.mk && " +
     "AIDL_RUST_GLUE_TOOL=$(location aidl_rust_glue) PROTOC_TOOL=$(location aprotoc) " +
-    "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) " +
+    "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) TRUSTY_SKIP_DOCS=true " +
     "$(location build_trusty) --script-dir trusty/vendor/google/aosp/scripts --buildid AVF_BUILTIN --verbose $$PROJECT_NAME " +
     "--build-root $(genDir)/build-root 1>$(genDir)/stdout.log 2>$(genDir)/stderr.log || (" +
     "echo Trusty build FAILED; echo stdout:; cat $(genDir)/stdout.log; echo stderr:; cat $(genDir)/stderr.log; false)) && " +
