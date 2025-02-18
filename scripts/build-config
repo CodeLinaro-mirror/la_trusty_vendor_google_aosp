@@ -59,6 +59,8 @@
 [
     build(
         projects=[
+            "desktop-arm64",
+            "desktop-x86_64",
             "generic-arm32-debug",
             "generic-arm32",
             "generic-arm32-test-debug",
@@ -79,7 +81,6 @@
             "qemu-generic-arm64-fuzz-test-debug",
             "qemu-generic-arm64-gicv3-test-debug",
             "qemu-generic-arm64-test-debug",
-            "qemu-generic-arm64l32-test-debug",
             "qemu-generic-arm64u32-test-debug",
             "qemu-generic-arm64-test-debug-release",
             "qemu-generic-arm32-test-debug-release",
