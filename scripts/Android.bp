@@ -167,6 +167,7 @@ genrule_defaults {
     ],
     srcs: [":trusty_aosp_filegroups"],
     tools: [
+        "aidl",
         "aidl_rust_glue",
         "aprotoc",
         "build_trusty",
@@ -177,6 +178,7 @@ genrule_defaults {
 
 genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "cp -t . external/trusty/lk/makefile trusty/vendor/google/aosp/lk_inc.mk && " +
+    "AIDL_TOOL=$(location aidl) " +
     "AIDL_RUST_GLUE_TOOL=$(location aidl_rust_glue) PROTOC_TOOL=$(location aprotoc) " +
     "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) TRUSTY_SKIP_DOCS=true " +
     "BUILDDATE=\"$$(date --date=@$$(cat $(build_date_file)))\" " +
@@ -195,14 +197,13 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=bin for arm64
     // the raw binary (not the elf) is needed for the avb signature process
-    cmd: "PROJECT_NAME=vm-arm64-test" + select(soong_config_variable("trusty_system_vm", "placeholder_trusted_hal"), {
-        true: "-placeholder-trusted-hal",
-        default: "",
-    }) + select(soong_config_variable("trusty_system_vm", "buildtype"), {
-        "userdebug": "-userdebug",
-        "eng": "-userdebug",
-        default: "-user",
-    }) + "; OUT_EXT=bin;" + genrule_cmd_template,
+    // b/390206831 remove -placeholder-trusted-hal when VM2TZ is up
+    cmd: "PROJECT_NAME=vm-arm64-test-placeholder-trusted-hal" +
+        select(soong_config_variable("trusty_system_vm", "buildtype"), {
+            "userdebug": "-userdebug",
+            "eng": "-userdebug",
+            default: "-user",
+        }) + "; OUT_EXT=bin;" + genrule_cmd_template,
 }
 
 genrule {
@@ -215,14 +216,13 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=elf for x86_64
     // x86_64 VM payloads are not yet signed; crosvm consumes the elf
-    cmd: "PROJECT_NAME=vm-x86_64-test" + select(soong_config_variable("trusty_system_vm", "placeholder_trusted_hal"), {
-        true: "-placeholder-trusted-hal",
-        default: "",
-    }) + select(soong_config_variable("trusty_system_vm", "buildtype"), {
-        "userdebug": "-userdebug",
-        "eng": "-userdebug",
-        default: "-user",
-    }) + "; OUT_EXT=elf;" + genrule_cmd_template,
+    // b/390206831 remove -placeholder-trusted-hal when VM2TZ is up
+    cmd: "PROJECT_NAME=vm-x86_64-test-placeholder-trusted-hal" +
+        select(soong_config_variable("trusty_system_vm", "buildtype"), {
+            "userdebug": "-userdebug",
+            "eng": "-userdebug",
+            default: "-user",
+        }) + "; OUT_EXT=elf;" + genrule_cmd_template,
 }
 
 genrule {
@@ -409,6 +409,7 @@ prebuilt_etc {
 // Trusty TEE image with Widevine OPK TA
 genrule_tee_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "cp -t . external/trusty/lk/makefile trusty/vendor/google/aosp/lk_inc.mk && " +
+    "AIDL_TOOL=$(location aidl) " +
     "AIDL_RUST_GLUE_TOOL=$(location aidl_rust_glue) PROTOC_TOOL=$(location aprotoc) " +
     "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) " +
     "QEMU_PREBUILTS_DIR=$(location trusty_qemu_system_aarch64) " +
