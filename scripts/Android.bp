@@ -21,6 +21,7 @@ python_binary_host {
 dirgroup {
     name: "trusty_aosp_dirgroups",
     dirs: [
+        "//device/generic/trusty:trusty_dirgroup_device_generic_trusty",
         ":trusty_dirgroup_external_boringssl",
         ":trusty_dirgroup_external_dtc",
         ":trusty_dirgroup_external_freetype",
@@ -33,6 +34,7 @@ dirgroup {
         ":trusty_dirgroup_external_python_markupsafe",
         ":trusty_dirgroup_external_python_six",
         ":trusty_dirgroup_external_rust_crates_acpi",
+        ":trusty_dirgroup_external_rust_crates_anyhow",
         ":trusty_dirgroup_external_rust_crates_arrayvec",
         ":trusty_dirgroup_external_rust_crates_async-trait",
         ":trusty_dirgroup_external_rust_crates_bit_field",
@@ -80,6 +82,7 @@ dirgroup {
         ":trusty_dirgroup_external_rust_crates_scopeguard",
         ":trusty_dirgroup_external_rust_crates_sec1",
         ":trusty_dirgroup_external_rust_crates_serde",
+        ":trusty_dirgroup_external_rust_crates_serde_core",
         ":trusty_dirgroup_external_rust_crates_serde_derive",
         ":trusty_dirgroup_external_rust_crates_smccc",
         ":trusty_dirgroup_external_rust_crates_spin",
@@ -132,6 +135,7 @@ dirgroup {
         ":trusty_dirgroup_system_libbase",
         ":trusty_dirgroup_system_libcppbor",
         ":trusty_dirgroup_system_secretkeeper",
+        ":trusty_dirgroup_system_security",
         ":trusty_dirgroup_system_see_authmgr",
         ":trusty_dirgroup_system_teeui",
         ":trusty_dirgroup_system_tools_aidl",
@@ -204,8 +208,7 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=bin for arm64
     // the raw binary (not the elf) is needed for the avb signature process
-    // b/390206831 remove -placeholder-trusted-hal when VM2TZ is up
-    cmd: "PROJECT_NAME=vm-arm64-test-placeholder-trusted-hal" +
+    cmd: "PROJECT_NAME=vm-arm64-test" +
         select(soong_config_variable("trusty_system_vm", "buildtype"), {
             "userdebug": "-userdebug",
             "eng": "-userdebug",
@@ -223,8 +226,7 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=elf for x86_64
     // x86_64 VM payloads are not yet signed; crosvm consumes the elf
-    // b/390206831 remove -placeholder-trusted-hal when VM2TZ is up
-    cmd: "PROJECT_NAME=vm-x86_64-test-placeholder-trusted-hal" +
+    cmd: "PROJECT_NAME=vm-x86_64-test" +
         select(soong_config_variable("trusty_system_vm", "buildtype"), {
             "userdebug": "-userdebug",
             "eng": "-userdebug",
@@ -280,6 +282,23 @@ genrule {
         true: "-placeholder-trusted-hal",
         default: "",
     }) + select(soong_config_variable("trusty_system_vm", "buildtype"), {
+        "userdebug": "-userdebug",
+        "eng": "-userdebug",
+        default: "-user",
+    }) + "; OUT_EXT=bin;" + genrule_cmd_template,
+}
+
+genrule {
+    name: "trusty_memshare_vm_arm64.bin",
+    defaults: [
+        "trusty_aosp.gen.defaults",
+    ],
+    out: [
+        "trusty_memshare_vm_arm64.bin",
+    ],
+    // IMPORTANT: OUT_EXT=bin for arm64
+    // the raw binary (not the elf) is needed for the avb signature process
+    cmd: "PROJECT_NAME=vm-arm64-memshare" + select(soong_config_variable("trusty_system_vm", "buildtype"), {
         "userdebug": "-userdebug",
         "eng": "-userdebug",
         default: "-user",
@@ -432,6 +451,27 @@ prebuilt_etc {
             src: ":trusty_security_vm_x86_64.elf",
             filename: "trusty_security_vm_unsigned.elf",
         },
+    },
+}
+
+prebuilt_etc {
+    name: "trusty_memshare_vm_unsigned",
+    enabled: select((os(), arch(), soong_config_variable("trusty_system_vm", "enabled")), {
+        ("android", "arm64", true): true,
+        ("android", "x86_64", true): false,
+        (default, default, default): false,
+    }),
+    relative_install_path: "vm/trusty_vm",
+    vendor: true,
+    arch: {
+        arm64: {
+            src: ":trusty_memshare_vm_arm64.bin",
+            filename: "trusty_memshare_vm_unsigned.bin",
+        },
+        /*x86_64: {
+            src: ":trusty_security_vm_x86_64.elf",
+            filename: "trusty_memshare_vm_unsigned.elf",
+        },*/
     },
 }
 
