@@ -222,9 +222,8 @@ genrule {
     // the raw binary (not the elf) is needed for the avb signature process
     cmd: "PROJECT_NAME=vm-arm64-test" +
         select(soong_config_variable("trusty_system_vm", "buildtype"), {
-            "userdebug": "-userdebug",
-            "eng": "-userdebug",
-            default: "-user",
+            "user": "-user",
+            default: "-userdebug",
         }) + "; OUT_EXT=bin;" + genrule_cmd_template,
 }
 
