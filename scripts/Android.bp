@@ -191,7 +191,6 @@ genrule_defaults {
         "build_trusty",
         "trusty_metrics_atoms_protoc_plugin",
     ],
-    keep_gendir: true,
 }
 
 genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
@@ -201,6 +200,7 @@ genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) TRUSTY_SKIP_DOCS=true " +
     "BUILDDATE=\"$$(date --date=@$$(cat $(build_date_file)))\" " +
     "MICRODROID_KERNEL_HASHES_RS=\"$$MICRODROID_KERNEL_HASHES_RS\" " +
+    "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=\"$$PLATFORM_SECURITY_PATCH_TIMESTAMP_RS\" " +
     "$(location build_trusty) --script-dir trusty/vendor/google/aosp/scripts --buildid \"$$(cat $(build_number_file))\" --verbose $$PROJECT_NAME " +
     "--build-root $(genDir)/build-root 1>$(genDir)/stdout.log 2>$(genDir)/stderr.log || (" +
     "echo Trusty build FAILED; echo stdout:; cat $(genDir)/stdout.log; echo stderr:; cat $(genDir)/stderr.log; false)) && " +
@@ -306,7 +306,7 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=bin for arm64
     // the raw binary (not the elf) is needed for the avb signature process
-    cmd: "PROJECT_NAME=vm-arm64-memshare" + select(soong_config_variable("trusty_system_vm", "buildtype"), {
+    cmd: "PROJECT_NAME=vm-arm64-memshare" + select(soong_config_variable("trusty_vendor_vm", "buildtype"), {
         "userdebug": "-userdebug",
         "eng": "-userdebug",
         default: "-user",
@@ -347,6 +347,7 @@ cc_genrule {
     ],
     srcs: [
         ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
     ],
     out: [
         "trusty_desktop_vm_arm64.bin",
@@ -354,6 +355,8 @@ cc_genrule {
     cmd: "PROJECT_NAME=desktop-arm64; OUT_EXT=bin;" +
         "MICRODROID_KERNEL_HASHES_RS=" +
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
         genrule_cmd_template,
 }
 
@@ -370,6 +373,7 @@ cc_genrule {
     ],
     srcs: [
         ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
     ],
     out: [
         "trusty_desktop_vm_arm64_ext_boot.bin",
@@ -377,6 +381,8 @@ cc_genrule {
     cmd: "PROJECT_NAME=desktop-arm64_ext_boot; OUT_EXT=bin;" +
         "MICRODROID_KERNEL_HASHES_RS=" +
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
         genrule_cmd_template,
 }
 
@@ -393,6 +399,7 @@ cc_genrule {
     ],
     srcs: [
         ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
     ],
     out: [
         "trusty_desktop_test_vm_arm64.bin",
@@ -400,6 +407,8 @@ cc_genrule {
     cmd: "PROJECT_NAME=desktop-arm64-test; OUT_EXT=bin;" +
         "MICRODROID_KERNEL_HASHES_RS=" +
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
         genrule_cmd_template,
 }
 
@@ -416,6 +425,7 @@ cc_genrule {
     ],
     srcs: [
         ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
     ],
     out: [
         "trusty_desktop_vm_x86_64.bin",
@@ -423,6 +433,8 @@ cc_genrule {
     cmd: "PROJECT_NAME=desktop-x86_64; OUT_EXT=bin;" +
         "MICRODROID_KERNEL_HASHES_RS=" +
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
         genrule_cmd_template,
 }
 
@@ -439,6 +451,7 @@ cc_genrule {
     ],
     srcs: [
         ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
     ],
     out: [
         "trusty_desktop_vm_x86_64_ext_boot.bin",
@@ -446,6 +459,8 @@ cc_genrule {
     cmd: "PROJECT_NAME=desktop-x86_64_ext_boot; OUT_EXT=bin;" +
         "MICRODROID_KERNEL_HASHES_RS=" +
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
         genrule_cmd_template,
 }
 
@@ -462,6 +477,7 @@ cc_genrule {
     ],
     srcs: [
         ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
     ],
     out: [
         "trusty_desktop_test_vm_x86_64.bin",
@@ -469,6 +485,8 @@ cc_genrule {
     cmd: "PROJECT_NAME=desktop-x86_64-test; OUT_EXT=bin;" +
         "MICRODROID_KERNEL_HASHES_RS=" +
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
         genrule_cmd_template,
 }
 
@@ -537,7 +555,7 @@ prebuilt_etc {
 
 prebuilt_etc {
     name: "trusty_memshare_vm_unsigned",
-    enabled: select((os(), arch(), soong_config_variable("trusty_system_vm", "enabled")), {
+    enabled: select((os(), arch(), soong_config_variable("trusty_vendor_vm", "enabled")), {
         ("android", "arm64", true): true,
         ("android", "x86_64", true): false,
         (default, default, default): false,
