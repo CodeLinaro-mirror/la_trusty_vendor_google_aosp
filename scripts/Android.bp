@@ -120,6 +120,7 @@ dirgroup {
         ":trusty_dirgroup_frameworks_hardware_interfaces",
         ":trusty_dirgroup_frameworks_native",
         ":trusty_dirgroup_hardware_interfaces_gatekeeper_aidl",
+        ":trusty_dirgroup_hardware_interfaces_security_authgraph_aidl",
         ":trusty_dirgroup_hardware_interfaces_security_keymint_aidl",
         ":trusty_dirgroup_hardware_interfaces_security_rkp_aidl",
         ":trusty_dirgroup_hardware_interfaces_security_secureclock_aidl",
@@ -205,6 +206,7 @@ genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "DESKTOP_TRUSTY_BUILD_PARAMS_RS=\"$$DESKTOP_TRUSTY_BUILD_PARAMS_RS\" " +
     "MICRODROID_KERNEL_HASHES_RS=\"$$MICRODROID_KERNEL_HASHES_RS\" " +
     "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=\"$$PLATFORM_SECURITY_PATCH_TIMESTAMP_RS\" " +
+    "FACEAUTH_AUTHORITY_APK_HASHES_RS=\"$$FACEAUTH_AUTHORITY_APK_HASHES_RS\" " +
     "$(location build_trusty) --script-dir trusty/vendor/google/aosp/scripts --buildid \"$$(cat $(build_number_file))\" --verbose $$PROJECT_NAME " +
     "--build-root $(genDir)/build-root 1>$(genDir)/stdout.log 2>$(genDir)/stderr.log || (" +
     "echo Trusty build FAILED; echo stdout:; cat $(genDir)/stdout.log; echo stderr:; cat $(genDir)/stderr.log; false)) && " +
@@ -352,6 +354,7 @@ cc_genrule {
         ":desktop_trusty_build_params_rs",
         ":microdroid_kernel_hashes_rs",
         ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_vm_arm64.bin",
@@ -363,6 +366,7 @@ cc_genrule {
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
         "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
         "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
         genrule_cmd_template,
 }
 
@@ -381,6 +385,7 @@ cc_genrule {
         ":desktop_trusty_build_params_rs",
         ":microdroid_kernel_hashes_rs",
         ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_vm_arm64_ext_boot.bin",
@@ -392,6 +397,7 @@ cc_genrule {
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
         "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
         "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
         genrule_cmd_template,
 }
 
@@ -410,6 +416,7 @@ cc_genrule {
         ":desktop_trusty_build_params_rs",
         ":microdroid_kernel_hashes_rs",
         ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_test_vm_arm64.bin",
@@ -421,6 +428,7 @@ cc_genrule {
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
         "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
         "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
         genrule_cmd_template,
 }
 
@@ -439,6 +447,7 @@ cc_genrule {
         ":desktop_trusty_build_params_rs",
         ":microdroid_kernel_hashes_rs",
         ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_vm_x86_64.bin",
@@ -450,6 +459,7 @@ cc_genrule {
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
         "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
         "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
         genrule_cmd_template,
 }
 
@@ -468,6 +478,7 @@ cc_genrule {
         ":desktop_trusty_build_params_rs",
         ":microdroid_kernel_hashes_rs",
         ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_vm_x86_64_ext_boot.bin",
@@ -479,6 +490,7 @@ cc_genrule {
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
         "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
         "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
         genrule_cmd_template,
 }
 
@@ -497,6 +509,7 @@ cc_genrule {
         ":desktop_trusty_build_params_rs",
         ":microdroid_kernel_hashes_rs",
         ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_test_vm_x86_64.bin",
@@ -508,6 +521,7 @@ cc_genrule {
         "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
         "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
         "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
         genrule_cmd_template,
 }
 
@@ -631,4 +645,18 @@ genrule {
         targets: ["trusty-tee_package"],
     },
     cmd: "PROJECT_NAME=qemu-generic-arm64-gicv3-test-debug; " + genrule_tee_cmd_template,
+}
+
+genrule {
+    name: "faceauth_authority_apk_hashes_rs_placeholder",
+    out: ["faceauth_authority_apk_hashes.rs"],
+    cmd: "echo 'pub const EXPECTED_AUTHORITY_HASH: [u8; 64] = [0; 64];' > $(out)",
+}
+
+filegroup {
+    name: "faceauth_authority_apk_hashes_rs",
+    srcs: select(soong_config_variable("trusty_desktop_vm", "faceauth_hash_module"), {
+        any @ value: [value],
+        default: [":faceauth_authority_apk_hashes_rs_placeholder"],
+    }),
 }
