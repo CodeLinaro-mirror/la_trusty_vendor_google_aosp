@@ -32,7 +32,7 @@ if [ -z ${TRUSTY_BUILD_CLANG_VERSION} ]; then
     # NOTE: clang-r584948 reports clang version 22.0.0 whereas Rust 1.90.0 was
     # built with LLVM version: 20.1.8 but the two releases are close in time and
     # thus expected to be compatible.
-    TRUSTY_BUILD_CLANG_VERSION=clang-r584948b
+    TRUSTY_BUILD_CLANG_VERSION=clang-r596125
 fi
 if [ -z ${TRUSTY_BUILD_RUST_VERSION} ]; then
     TRUSTY_BUILD_RUST_VERSION=1.95.0
