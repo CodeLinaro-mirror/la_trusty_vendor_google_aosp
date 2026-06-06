@@ -21,6 +21,7 @@ python_binary_host {
 dirgroup {
     name: "trusty_aosp_dirgroups",
     dirs: [
+        "//device/generic/trusty:trusty_dirgroup_device_generic_trusty",
         ":trusty_dirgroup_external_boringssl",
         ":trusty_dirgroup_external_dtc",
         ":trusty_dirgroup_external_freetype",
@@ -29,10 +30,12 @@ dirgroup {
         ":trusty_dirgroup_external_libcxxabi",
         ":trusty_dirgroup_external_nanopb-c",
         ":trusty_dirgroup_external_open-dice",
+        ":trusty_dirgroup_external_python_fdt",
         ":trusty_dirgroup_external_python_jinja",
         ":trusty_dirgroup_external_python_markupsafe",
         ":trusty_dirgroup_external_python_six",
         ":trusty_dirgroup_external_rust_crates_acpi",
+        ":trusty_dirgroup_external_rust_crates_anyhow",
         ":trusty_dirgroup_external_rust_crates_arrayvec",
         ":trusty_dirgroup_external_rust_crates_async-trait",
         ":trusty_dirgroup_external_rust_crates_bit_field",
@@ -47,18 +50,23 @@ dirgroup {
         ":trusty_dirgroup_external_rust_crates_coset",
         ":trusty_dirgroup_external_rust_crates_der",
         ":trusty_dirgroup_external_rust_crates_der_derive",
+        ":trusty_dirgroup_external_rust_crates_downcast",
         ":trusty_dirgroup_external_rust_crates_downcast-rs",
         ":trusty_dirgroup_external_rust_crates_either",
         ":trusty_dirgroup_external_rust_crates_enumn",
         ":trusty_dirgroup_external_rust_crates_flagset",
         ":trusty_dirgroup_external_rust_crates_foreign-types",
         ":trusty_dirgroup_external_rust_crates_foreign-types-shared",
+        ":trusty_dirgroup_external_rust_crates_fragile",
         ":trusty_dirgroup_external_rust_crates_half",
         ":trusty_dirgroup_external_rust_crates_hex",
         ":trusty_dirgroup_external_rust_crates_itertools",
         ":trusty_dirgroup_external_rust_crates_lazy_static",
         ":trusty_dirgroup_external_rust_crates_libc",
+        ":trusty_dirgroup_external_rust_crates_lock_api",
         ":trusty_dirgroup_external_rust_crates_log",
+        ":trusty_dirgroup_external_rust_crates_mockall",
+        ":trusty_dirgroup_external_rust_crates_mockall_derive",
         ":trusty_dirgroup_external_rust_crates_num-derive",
         ":trusty_dirgroup_external_rust_crates_num-integer",
         ":trusty_dirgroup_external_rust_crates_num-traits",
@@ -68,14 +76,20 @@ dirgroup {
         ":trusty_dirgroup_external_rust_crates_openssl",
         ":trusty_dirgroup_external_rust_crates_openssl-macros",
         ":trusty_dirgroup_external_rust_crates_paste",
+        ":trusty_dirgroup_external_rust_crates_pci_types",
         ":trusty_dirgroup_external_rust_crates_pkcs1",
         ":trusty_dirgroup_external_rust_crates_pkcs8",
+        ":trusty_dirgroup_external_rust_crates_predicates",
+        ":trusty_dirgroup_external_rust_crates_predicates-core",
+        ":trusty_dirgroup_external_rust_crates_predicates-tree",
         ":trusty_dirgroup_external_rust_crates_proc-macro2",
         ":trusty_dirgroup_external_rust_crates_protobuf",
         ":trusty_dirgroup_external_rust_crates_protobuf-support",
         ":trusty_dirgroup_external_rust_crates_quote",
+        ":trusty_dirgroup_external_rust_crates_scopeguard",
         ":trusty_dirgroup_external_rust_crates_sec1",
         ":trusty_dirgroup_external_rust_crates_serde",
+        ":trusty_dirgroup_external_rust_crates_serde_core",
         ":trusty_dirgroup_external_rust_crates_serde_derive",
         ":trusty_dirgroup_external_rust_crates_smccc",
         ":trusty_dirgroup_external_rust_crates_spin",
@@ -83,6 +97,8 @@ dirgroup {
         ":trusty_dirgroup_external_rust_crates_static_assertions",
         ":trusty_dirgroup_external_rust_crates_syn",
         ":trusty_dirgroup_external_rust_crates_synstructure",
+        ":trusty_dirgroup_external_rust_crates_termcolor",
+        ":trusty_dirgroup_external_rust_crates_termtree",
         ":trusty_dirgroup_external_rust_crates_thiserror",
         ":trusty_dirgroup_external_rust_crates_thiserror-impl",
         ":trusty_dirgroup_external_rust_crates_unicode-ident",
@@ -103,13 +119,16 @@ dirgroup {
         ":trusty_dirgroup_external_trusty_musl",
         ":trusty_dirgroup_frameworks_hardware_interfaces",
         ":trusty_dirgroup_frameworks_native",
+        ":trusty_dirgroup_hardware_interfaces_gatekeeper_aidl",
+        ":trusty_dirgroup_hardware_interfaces_security_authgraph_aidl",
+        ":trusty_dirgroup_hardware_interfaces_security_keymint_aidl",
+        ":trusty_dirgroup_hardware_interfaces_security_rkp_aidl",
+        ":trusty_dirgroup_hardware_interfaces_security_secureclock_aidl",
         ":trusty_dirgroup_hardware_interfaces_security_see",
+        ":trusty_dirgroup_hardware_interfaces_security_sharedsecret",
         ":trusty_dirgroup_hardware_interfaces_staging_security_see",
         ":trusty_dirgroup_hardware_libhardware",
-        ":trusty_dirgroup_packages_modules_virtualization_libs_dice_sample_inputs",
-        ":trusty_dirgroup_packages_modules_virtualization_libs_libfdt",
-        ":trusty_dirgroup_packages_modules_virtualization_libs_libhypervisor_backends",
-        ":trusty_dirgroup_packages_modules_virtualization_libs_open_dice",
+        ":trusty_dirgroup_packages_modules_virtualization_libs",
         ":trusty_dirgroup_prebuilts_build-tools",
         ":trusty_dirgroup_prebuilts_clang-tools",
         ":trusty_dirgroup_prebuilts_clang_host_linux-x86",
@@ -124,6 +143,7 @@ dirgroup {
         ":trusty_dirgroup_system_libbase",
         ":trusty_dirgroup_system_libcppbor",
         ":trusty_dirgroup_system_secretkeeper",
+        ":trusty_dirgroup_system_security",
         ":trusty_dirgroup_system_see_authmgr",
         ":trusty_dirgroup_system_teeui",
         ":trusty_dirgroup_system_tools_aidl",
@@ -183,6 +203,10 @@ genrule_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "AIDL_RUST_GLUE_TOOL=$(location aidl_rust_glue) PROTOC_TOOL=$(location aprotoc) " +
     "PROTOC_PLUGIN_BINARY=$(location trusty_metrics_atoms_protoc_plugin) TRUSTY_SKIP_DOCS=true " +
     "BUILDDATE=\"$$(date --date=@$$(cat $(build_date_file)))\" " +
+    "DESKTOP_TRUSTY_BUILD_PARAMS_RS=\"$$DESKTOP_TRUSTY_BUILD_PARAMS_RS\" " +
+    "MICRODROID_KERNEL_HASHES_RS=\"$$MICRODROID_KERNEL_HASHES_RS\" " +
+    "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=\"$$PLATFORM_SECURITY_PATCH_TIMESTAMP_RS\" " +
+    "FACEAUTH_AUTHORITY_APK_HASHES_RS=\"$$FACEAUTH_AUTHORITY_APK_HASHES_RS\" " +
     "$(location build_trusty) --script-dir trusty/vendor/google/aosp/scripts --buildid \"$$(cat $(build_number_file))\" --verbose $$PROJECT_NAME " +
     "--build-root $(genDir)/build-root 1>$(genDir)/stdout.log 2>$(genDir)/stderr.log || (" +
     "echo Trusty build FAILED; echo stdout:; cat $(genDir)/stdout.log; echo stderr:; cat $(genDir)/stderr.log; false)) && " +
@@ -198,12 +222,10 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=bin for arm64
     // the raw binary (not the elf) is needed for the avb signature process
-    // b/390206831 remove -placeholder-trusted-hal when VM2TZ is up
-    cmd: "PROJECT_NAME=vm-arm64-test-placeholder-trusted-hal" +
+    cmd: "PROJECT_NAME=vm-arm64-test" +
         select(soong_config_variable("trusty_system_vm", "buildtype"), {
-            "userdebug": "-userdebug",
-            "eng": "-userdebug",
-            default: "-user",
+            "user": "-user",
+            default: "-userdebug",
         }) + "; OUT_EXT=bin;" + genrule_cmd_template,
 }
 
@@ -217,8 +239,7 @@ genrule {
     ],
     // IMPORTANT: OUT_EXT=elf for x86_64
     // x86_64 VM payloads are not yet signed; crosvm consumes the elf
-    // b/390206831 remove -placeholder-trusted-hal when VM2TZ is up
-    cmd: "PROJECT_NAME=vm-x86_64-test-placeholder-trusted-hal" +
+    cmd: "PROJECT_NAME=vm-x86_64-test" +
         select(soong_config_variable("trusty_system_vm", "buildtype"), {
             "userdebug": "-userdebug",
             "eng": "-userdebug",
@@ -281,6 +302,23 @@ genrule {
 }
 
 genrule {
+    name: "trusty_memshare_vm_arm64.bin",
+    defaults: [
+        "trusty_aosp.gen.defaults",
+    ],
+    out: [
+        "trusty_memshare_vm_arm64.bin",
+    ],
+    // IMPORTANT: OUT_EXT=bin for arm64
+    // the raw binary (not the elf) is needed for the avb signature process
+    cmd: "PROJECT_NAME=vm-arm64-memshare" + select(soong_config_variable("trusty_vendor_vm", "buildtype"), {
+        "userdebug": "-userdebug",
+        "eng": "-userdebug",
+        default: "-user",
+    }) + "; OUT_EXT=bin;" + genrule_cmd_template,
+}
+
+genrule {
     name: "trusty_security_vm_x86_64.elf",
     defaults: [
         "trusty_aosp.gen.defaults",
@@ -300,48 +338,191 @@ genrule {
     }) + "; OUT_EXT=elf;" + genrule_cmd_template,
 }
 
-genrule {
+// Use cc_genrule to pass on target arch to Microdroid kernel hash generator.
+cc_genrule {
     name: "trusty_desktop_vm_arm64.bin",
+    enabled: false,
+    arch: {
+        arm64: {
+            enabled: true,
+        },
+    },
     defaults: [
         "trusty_aosp.gen.defaults",
+    ],
+    srcs: [
+        ":desktop_trusty_build_params_rs",
+        ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_vm_arm64.bin",
     ],
-    cmd: "PROJECT_NAME=desktop-arm64; OUT_EXT=bin;" + genrule_cmd_template,
+    cmd: "PROJECT_NAME=desktop-arm64; OUT_EXT=bin;" +
+        "DESKTOP_TRUSTY_BUILD_PARAMS_RS=" +
+        "$$(dirname $(locations :desktop_trusty_build_params_rs));" +
+        "MICRODROID_KERNEL_HASHES_RS=" +
+        "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
+        genrule_cmd_template,
 }
 
-genrule {
-    name: "trusty_desktop_test_vm_arm64.bin",
+cc_genrule {
+    name: "trusty_desktop_vm_arm64_ext_boot.bin",
+    enabled: false,
+    arch: {
+        arm64: {
+            enabled: true,
+        },
+    },
     defaults: [
         "trusty_aosp.gen.defaults",
+    ],
+    srcs: [
+        ":desktop_trusty_build_params_rs",
+        ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
+    ],
+    out: [
+        "trusty_desktop_vm_arm64_ext_boot.bin",
+    ],
+    cmd: "PROJECT_NAME=desktop-arm64_ext_boot; OUT_EXT=bin;" +
+        "DESKTOP_TRUSTY_BUILD_PARAMS_RS=" +
+        "$$(dirname $(locations :desktop_trusty_build_params_rs));" +
+        "MICRODROID_KERNEL_HASHES_RS=" +
+        "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
+        genrule_cmd_template,
+}
+
+cc_genrule {
+    name: "trusty_desktop_test_vm_arm64.bin",
+    enabled: false,
+    arch: {
+        arm64: {
+            enabled: true,
+        },
+    },
+    defaults: [
+        "trusty_aosp.gen.defaults",
+    ],
+    srcs: [
+        ":desktop_trusty_build_params_rs",
+        ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_test_vm_arm64.bin",
     ],
-    cmd: "PROJECT_NAME=desktop-arm64-test; OUT_EXT=bin;" + genrule_cmd_template,
+    cmd: "PROJECT_NAME=desktop-arm64-test; OUT_EXT=bin;" +
+        "DESKTOP_TRUSTY_BUILD_PARAMS_RS=" +
+        "$$(dirname $(locations :desktop_trusty_build_params_rs));" +
+        "MICRODROID_KERNEL_HASHES_RS=" +
+        "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
+        genrule_cmd_template,
 }
 
-genrule {
+cc_genrule {
     name: "trusty_desktop_vm_x86_64.bin",
+    enabled: false,
+    arch: {
+        x86_64: {
+            enabled: true,
+        },
+    },
     defaults: [
         "trusty_aosp.gen.defaults",
+    ],
+    srcs: [
+        ":desktop_trusty_build_params_rs",
+        ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_vm_x86_64.bin",
     ],
-    cmd: "PROJECT_NAME=desktop-x86_64; OUT_EXT=bin;" + genrule_cmd_template,
+    cmd: "PROJECT_NAME=desktop-x86_64; OUT_EXT=bin;" +
+        "DESKTOP_TRUSTY_BUILD_PARAMS_RS=" +
+        "$$(dirname $(locations :desktop_trusty_build_params_rs));" +
+        "MICRODROID_KERNEL_HASHES_RS=" +
+        "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
+        genrule_cmd_template,
 }
 
-genrule {
-    name: "trusty_desktop_test_vm_x86_64.bin",
+cc_genrule {
+    name: "trusty_desktop_vm_x86_64_ext_boot.bin",
+    enabled: false,
+    arch: {
+        x86_64: {
+            enabled: true,
+        },
+    },
     defaults: [
         "trusty_aosp.gen.defaults",
+    ],
+    srcs: [
+        ":desktop_trusty_build_params_rs",
+        ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
+    ],
+    out: [
+        "trusty_desktop_vm_x86_64_ext_boot.bin",
+    ],
+    cmd: "PROJECT_NAME=desktop-x86_64_ext_boot; OUT_EXT=bin;" +
+        "DESKTOP_TRUSTY_BUILD_PARAMS_RS=" +
+        "$$(dirname $(locations :desktop_trusty_build_params_rs));" +
+        "MICRODROID_KERNEL_HASHES_RS=" +
+        "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
+        genrule_cmd_template,
+}
+
+cc_genrule {
+    name: "trusty_desktop_test_vm_x86_64.bin",
+    enabled: false,
+    arch: {
+        x86_64: {
+            enabled: true,
+        },
+    },
+    defaults: [
+        "trusty_aosp.gen.defaults",
+    ],
+    srcs: [
+        ":desktop_trusty_build_params_rs",
+        ":microdroid_kernel_hashes_rs",
+        ":platform_security_patch_timestamp_rs",
+        ":faceauth_authority_apk_hashes_rs",
     ],
     out: [
         "trusty_desktop_test_vm_x86_64.bin",
     ],
-    cmd: "PROJECT_NAME=desktop-x86_64-test; OUT_EXT=bin;" + genrule_cmd_template,
+    cmd: "PROJECT_NAME=desktop-x86_64-test; OUT_EXT=bin;" +
+        "DESKTOP_TRUSTY_BUILD_PARAMS_RS=" +
+        "$$(dirname $(locations :desktop_trusty_build_params_rs));" +
+        "MICRODROID_KERNEL_HASHES_RS=" +
+        "$$(dirname $(locations :microdroid_kernel_hashes_rs));" +
+        "PLATFORM_SECURITY_PATCH_TIMESTAMP_RS=" +
+        "$$(dirname $(locations :platform_security_patch_timestamp_rs));" +
+        "FACEAUTH_AUTHORITY_APK_HASHES_RS=$(location :faceauth_authority_apk_hashes_rs);" +
+        genrule_cmd_template,
 }
 
 // - Trusty VM payloads on arm64 are pvmfw enabled
@@ -407,6 +588,27 @@ prebuilt_etc {
     },
 }
 
+prebuilt_etc {
+    name: "trusty_memshare_vm_unsigned",
+    enabled: select((os(), arch(), soong_config_variable("trusty_vendor_vm", "enabled")), {
+        ("android", "arm64", true): true,
+        ("android", "x86_64", true): false,
+        (default, default, default): false,
+    }),
+    relative_install_path: "vm/trusty_vm",
+    vendor: true,
+    arch: {
+        arm64: {
+            src: ":trusty_memshare_vm_arm64.bin",
+            filename: "trusty_memshare_vm_unsigned.bin",
+        },
+        /*x86_64: {
+            src: ":trusty_security_vm_x86_64.elf",
+            filename: "trusty_memshare_vm_unsigned.elf",
+        },*/
+    },
+}
+
 // Trusty TEE image with Widevine OPK TA
 genrule_tee_cmd_template = "(mkdir -p $(genDir)/build-root && " +
     "cp -t . external/trusty/lk/makefile trusty/vendor/google/aosp/lk_inc.mk && " +
@@ -443,4 +645,18 @@ genrule {
         targets: ["trusty-tee_package"],
     },
     cmd: "PROJECT_NAME=qemu-generic-arm64-gicv3-test-debug; " + genrule_tee_cmd_template,
+}
+
+genrule {
+    name: "faceauth_authority_apk_hashes_rs_placeholder",
+    out: ["faceauth_authority_apk_hashes.rs"],
+    cmd: "echo 'pub const EXPECTED_AUTHORITY_HASH: [u8; 64] = [0; 64];' > $(out)",
+}
+
+filegroup {
+    name: "faceauth_authority_apk_hashes_rs",
+    srcs: select(soong_config_variable("trusty_desktop_vm", "faceauth_hash_module"), {
+        any @ value: [value],
+        default: [":faceauth_authority_apk_hashes_rs_placeholder"],
+    }),
 }

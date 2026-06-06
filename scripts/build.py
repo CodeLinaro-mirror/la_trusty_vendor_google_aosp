@@ -29,10 +29,12 @@ import multiprocessing
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import run_tests
@@ -316,12 +318,29 @@ def build(args):
     # build projects
     failed = []
 
+    # There are multiple generated outputs (i.e. lib.rs and rules.mk) but they
+    # all point to the same generated outdir after `dirname`.
+    desktop_trusty_build_params_rs = shlex.split(
+            os.getenv("DESKTOP_TRUSTY_BUILD_PARAMS_RS", None) or
+            "trusty/user/desktop/lib/desktop_trusty_build_params/stub")[0]
+    microdroid_kernel_hashes_rs = shlex.split(
+            os.getenv("MICRODROID_KERNEL_HASHES_RS", None) or
+            "trusty/user/base/lib/stub_microdroid_kernel_hashes")[0]
+    platform_security_patch_timestamp_rs = shlex.split(
+            os.getenv("PLATFORM_SECURITY_PATCH_TIMESTAMP_RS", None) or
+            "trusty/user/base/lib/stub_platform_security_patch_timestamp")[0]
+
     for project in args.project:
         cmd = (
             f"export BUILDROOT={args.build_root};"
             f"export BUILDID={args.buildid};"
             f"export ANDROID_BUILD_ARTIFACTS={args.android_artifacts};"
             f"export KERNEL_BUILD_ARTIFACTS={args.kernel_artifacts};"
+            "export DESKTOP_TRUSTY_BUILD_PARAMS_RS="
+            f"{desktop_trusty_build_params_rs};"
+            f"export MICRODROID_KERNEL_HASHES_RS={microdroid_kernel_hashes_rs};"
+            "export PLATFORM_SECURITY_PATCH_TIMESTAMP_RS="
+            f"{platform_security_patch_timestamp_rs};"
             f"{nice} $BUILDTOOLS_BINDIR/make {project} "
             f"-f $LKROOT/makefile -j {args.jobs}"
         )
@@ -339,7 +358,7 @@ def build(args):
             cmd = f"export LOG_POSTPROCESSING=1; {cmd:s}"
 
             with (
-                open(project + ".log", "wt", encoding="utf-8") as log_file,
+                tempfile.TemporaryFile("wt", encoding="utf-8") as log_file,
                 LogEngine(log_file) as log_engine,
             ):
                 status = subprocess.call(
@@ -789,7 +808,12 @@ def main(default_config=None, emulator=True):
     os.chdir(top)
 
     if not args.build_root:
-        args.build_root = os.path.join(top, "build-root")
+        if os.path.abspath(top).startswith("/google/cog"):
+            # Cogfs is not meant to store build artifacts. Piggy-back on the
+            # android out directory for build-root if we're running under cogfs.
+            args.build_root = os.path.join(top, "out", "build-root")
+        else:
+            args.build_root = os.path.join(top, "build-root")
 
     # Depending on trusty_build_config.py's default config path doesn't work on
     # the Soong-built python binary.

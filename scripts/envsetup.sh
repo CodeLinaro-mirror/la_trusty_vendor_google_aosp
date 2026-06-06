@@ -29,20 +29,15 @@ gettop() {
 }
 
 if [ -z ${TRUSTY_BUILD_CLANG_VERSION} ]; then
-    # NOTE: clang-r547379 reports clang version 20.0.0 whereas Rust 1.85.1 was
-    # built with LLVM version: 19.1.7 but the two releases are close in time and
+    # NOTE: clang-r584948 reports clang version 22.0.0 whereas Rust 1.90.0 was
+    # built with LLVM version: 20.1.8 but the two releases are close in time and
     # thus expected to be compatible.
-    TRUSTY_BUILD_CLANG_VERSION=clang-r547379
+    TRUSTY_BUILD_CLANG_VERSION=clang-r596125
 fi
 if [ -z ${TRUSTY_BUILD_RUST_VERSION} ]; then
-    TRUSTY_BUILD_RUST_VERSION=1.85.1
+    TRUSTY_BUILD_RUST_VERSION=1.95.0
 fi
 export TRUSTY_TOP=$(gettop)
-# b/432074538: clang-r547379's linker often crashes while linking Hafnium
-if [ "${TRUSTY_BUILD_CLANG_VERSION}" = "clang-r547379" ]; then
-    HAFNIUM_BUILD_CLANG_VERSION=clang-r563880
-    export HAFNIUM_CLANG_BINDIR=${TRUSTY_TOP}/prebuilts/clang/host/linux-x86/${HAFNIUM_BUILD_CLANG_VERSION}/bin
-fi
 export CLANG_BINDIR=${TRUSTY_TOP}/prebuilts/clang/host/linux-x86/${TRUSTY_BUILD_CLANG_VERSION}/bin
 export CLANG_HOST_LIBDIR=${CLANG_BINDIR}/../lib
 export CLANG_GCC_TOOLCHAIN=${TRUSTY_TOP}/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8
@@ -51,7 +46,7 @@ export CLANG_HOST_SEARCHDIR=${CLANG_GCC_TOOLCHAIN}/lib/gcc/x86_64-linux/4.8.3
 export CLANG_HOST_LDDIRS="${CLANG_GCC_TOOLCHAIN}/lib/gcc/x86_64-linux/4.8.3 ${CLANG_GCC_TOOLCHAIN}/x86_64-linux/lib64"
 export CLANG_TOOLS_BINDIR=${TRUSTY_TOP}/prebuilts/clang-tools/linux-x86/bin
 export LINUX_CLANG_BINDIR=${TRUSTY_TOP}/prebuilts/clang/host/linux-x86/${TRUSTY_BUILD_CLANG_VERSION}/bin
-export RUST_BINDIR=${TRUSTY_TOP}/prebuilts/rust/linux-x86/${TRUSTY_BUILD_RUST_VERSION}/bin
+export RUST_BINDIR=${TRUSTY_TOP}/prebuilts/rust-toolchain/linux-x86/${TRUSTY_BUILD_RUST_VERSION}/bin
 export RUST_HOST_LIBDIR=${RUST_BINDIR}/../lib/rustlib/x86_64-unknown-linux-gnu/lib
 export ARCH_arm_TOOLCHAIN_PREFIX=${CLANG_BINDIR}/llvm-
 export ARCH_arm64_TOOLCHAIN_PREFIX=${CLANG_BINDIR}/llvm-
