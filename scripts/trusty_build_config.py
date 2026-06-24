@@ -535,6 +535,9 @@ class TrustyBuildConfig(object):
         def docs(doc_files: List[str]):
             self.doc_files.extend(doc_files)
 
+        def local_boot_test(name, **kwargs):
+            return TrustyPortTest("local:" + name, **kwargs).needs(android=False)
+
         file_format = {
             "BENCHMARK": PortType.BENCHMARK,
             "TEST": PortType.TEST,
@@ -545,6 +548,7 @@ class TrustyBuildConfig(object):
             "testmap": testmap,
             "hosttest": hosttest,
             "porttest": TrustyPortTest,
+            "local_boot_test": local_boot_test,
             "compositetest": TrustyCompositeTest,
             "porttestflags": TrustyPortTestFlags,
             "androidtestflags": TrustyPortTestFlags.androidtestflags,
