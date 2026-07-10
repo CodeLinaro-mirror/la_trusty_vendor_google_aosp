@@ -344,6 +344,10 @@ def build(args):
             f"{nice} $BUILDTOOLS_BINDIR/make {project} "
             f"-f $LKROOT/makefile -j {args.jobs}"
         )
+
+        if args.android_product is not None:
+            cmd = f"export ANDROID_PRODUCT={args.android_product};{cmd:s}"
+
         # Call envsetup.  If it fails, abort.
         envsetup = os.path.join(args.script_dir, "envsetup.sh")
         cmd = f"source {envsetup:s} && ({cmd:s})"
@@ -795,6 +799,11 @@ def main(default_config=None, emulator=True):
         default=os.path.dirname(os.path.abspath(__file__)),
         help="Override the path to the directory of the script. This is for a "
              "workaround to support the Soong-built binary."
+    )
+    parser.add_argument(
+        "--android-product",
+        type=str,
+        help="Name of the android product"
     )
     args = parser.parse_args()
 
