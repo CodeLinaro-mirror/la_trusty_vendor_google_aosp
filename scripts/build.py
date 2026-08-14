@@ -820,7 +820,15 @@ def main(default_config=None, emulator=True):
         if os.path.abspath(top).startswith("/google/cog"):
             # Cogfs is not meant to store build artifacts. Piggy-back on the
             # android out directory for build-root if we're running under cogfs.
-            args.build_root = os.path.join(top, "out", "build-root")
+            out = os.path.join(top, "out")
+            if not os.path.islink(out):
+                sys.stderr.write(
+                    f"ERROR: {out} does not exist or is not a symlink. "
+                    "Please run '. build/envsetup.sh' first as described in "
+                    "the trusty-build-and-test skill.\n"
+                )
+                sys.exit(1)
+            args.build_root = os.path.join(out, "build-root")
         else:
             args.build_root = os.path.join(top, "build-root")
 
